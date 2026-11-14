@@ -52,7 +52,7 @@
         },
         "PORT": {
           "defaultValue": "20128",
-          "description": "Port for the dashboard and the /v1 API (healthcheck and public domain target).",
+          "description": "Port for the dashboard and the /v1 API. Keep 20128: the public domain and healthcheck use it.",
           "required": true
         },
         "OMNIROUTE_ENDPOINT": {

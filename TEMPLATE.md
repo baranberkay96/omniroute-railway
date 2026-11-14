@@ -89,26 +89,44 @@ railway-start.sh (root) → chown volume → setpriv UID 1000:
 | `OMNIROUTE_MEMORY_MB` | empty | Empty → half the memory limit, 160–1024 MB. |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | 30 | |
 
-Fixed in the image: `DATA_DIR=/app/data` (the volume path wins), `OMNIROUTE_HOSTNAME=::` (falls back to `0.0.0.0` without IPv6), `REQUIRE_API_KEY=true`.
+Fixed in the image: `DATA_DIR=/app/data` (the volume path wins), `OMNIROUTE_HOSTNAME=::` (falls back to `0.0.0.0` without IPv6; the test environment had no IPv6), `REQUIRE_API_KEY=true`; the base image's `OMNIROUTE_MEMORY_MB=1024` and `NODE_OPTIONS` heap flag are cleared.
 
 ## Resource profile
 
-RESOURCE_TABLE
+Measured on Railway (2026-11-14, test project; no provider accounts connected, so `/v1` load was authenticated requests answered by OmniRoute itself: `/v1/models` and chat completions rejected for a missing provider):
+
+| Limit | Heap (auto) | State | RAM | CPU |
+|---|---|---|---|---|
+| 7.6 GB (Hobby-size) | 1024 MB | idle after first start | 0.35-0.41 GB | ~0 |
+| 7.6 GB | 1024 MB | 14 dashboard pages + 400 `/v1` requests | 0.51 GB max | 0.16 vCPU max |
+| 0.5 GB (Free; cgroup 476 MiB) | 238 MB | idle | 0.35-0.39 GB | ~0 |
+| 0.5 GB | 238 MB | 1,000 `/v1` requests (16 parallel) + 140 dashboard loads | 0.44 GB max, no restart | 0.35 vCPU max |
+
+Image: 527 MB compressed. Estimated cost at Railway prices: about $4/month idle (0.4 GB RAM), $5-8/month for a personal gateway in daily use; volume well under 1 GB. Minimum plan: Free works for personal use (tight: 0.44 of 0.5 GB at peak); Trial (1 GB) or Hobby recommended for teams and agents.
 
 ## Verification checklist
 
 1. Build log shows `railway-setup self-test ok`.
-2. Deploy log shows `[railway] memory: limit … MB, Node heap … MB`, `first start: dashboard password comes from OMNIROUTE_PASSWORD`, then `keyless providers blocked (13 added …)`.
+2. Deploy log shows `[railway] memory: limit … MB, Node heap … MB`, `first start: dashboard password comes from OMNIROUTE_PASSWORD`, then `keyless providers blocked (9 added), anonymous fallback off (4 added)`.
 3. `/healthz` 200; `/v1/models` 401 without a key and with a wrong key, 200 with `OMNIROUTE_API_KEY`; `/api/settings` 401 without a session.
 4. `POST /api/auth/login` 401 with a wrong password, 200 with `OMNIROUTE_PASSWORD`.
 5. Change `OMNIROUTE_PASSWORD`, redeploy: the old password fails, the new one works; data (keys, settings) kept.
 6. `OMNIROUTE_PASSWORD=short`: deploy succeeds, log says the login is locked, the old password keeps working (stored).
-7. Garbage values in `PORT`, `OMNIROUTE_MEMORY_MB`, `OMNIROUTE_BLOCK_KEYLESS_PROVIDERS`, `OMNIROUTE_API_KEY`: deploy succeeds with warnings.
+7. Garbage values in `OMNIROUTE_MEMORY_MB`, `OMNIROUTE_BLOCK_KEYLESS_PROVIDERS`, `OMNIROUTE_API_KEY`, `API_PORT`: deploy succeeds with warnings.
 8. Memory idle and under requests; a 0.5 GB limit (Free plan).
 
 ## Test results
 
-TEST_RESULTS
+Pre-publish test (2026-11-14, private probe template, project deleted afterwards):
+
+- Build: `railway-setup self-test ok`; deploy SUCCESS; 221 migrations applied on first start; secrets generated into `/app/data/server.env`.
+- Logs: `memory: limit 7629 MB, Node heap 1024 MB`; `first start: dashboard password comes from OMNIROUTE_PASSWORD`; `[AUTH] Migrated INITIAL_PASSWORD to bcrypt hash during startup`; `keyless providers blocked (9 added), anonymous fallback off (4 added)`.
+- Probes: `/healthz` 200; `/` 307 → `/dashboard`; `/v1/models` 401 without key, 401 with a wrong key, 200 with `OMNIROUTE_API_KEY`; `/api/v1/models`, `/api/settings`, `/api/providers`, `/api/keys` 401 without session; `/a2a` rejects without key; login 401 with a wrong password, 200 with `OMNIROUTE_PASSWORD`; with the session `/dashboard` and 14 dashboard pages 200; settings show `requireLogin: true`, the 9 blocked providers, 4 gateways without anonymous fallback, `excludeTosAvoid: true`; a chat request to `duckduckgo-web/...` is refused (`No active credentials for provider: duckduckgo-web`).
+- Password change: new `OMNIROUTE_PASSWORD` + redeploy → log `OMNIROUTE_PASSWORD changed; dashboard password reset to it`; old password 401, new 200; data kept. Next redeploy: `OMNIROUTE_PASSWORD unchanged; keeping the stored dashboard password`.
+- Free plan (0.5 GB limit): found and fixed that the base image's `OMNIROUTE_MEMORY_MB=1024` was taken as a user value (heap 1024 on a 476 MB limit); after the fix the heap is 238 MB and the service stays up under load (table above).
+- Invalid values in one redeploy (`OMNIROUTE_PASSWORD=short`, `OMNIROUTE_MEMORY_MB=lots`, `OMNIROUTE_BLOCK_KEYLESS_PROVIDERS=maybe`, `API_PORT=9999`, then `OMNIROUTE_API_KEY=sk-short`): deploys SUCCESS with one warning each; login locked to the stored password (`short` 401, previous password 200); the old API key and `sk-short` both 401 on `/v1`.
+- `PORT=abc`: Railway itself replaces a non-numeric PORT with 8080, so the service listens and passes its healthcheck on 8080 while the domain targets 20128 (502). Not fixable in the image; the variable description says to keep 20128.
+- Local: `node --test test/*.test.mjs` (9 tests) and `bash test/railway-start.test.sh` (35 cases) pass.
 
 ## Open questions
 

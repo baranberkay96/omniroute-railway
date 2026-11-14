@@ -52,11 +52,11 @@ curl https://{your-domain}/v1/chat/completions \
 - **`/v1`:** an API key: `OMNIROUTE_API_KEY` or keys you create in the dashboard, each with its own limits.
 - **Password changes:** change it in the dashboard, or change `OMNIROUTE_PASSWORD` and redeploy to reset it (useful if you forget it). A dashboard change stays until the variable changes.
 - **Variable checks:** a password shorter than 8 characters, longer than 200 or empty locks the login with a random one; the log says how to fix it. An API key shorter than 24 characters is ignored, so `/v1` then accepts only dashboard keys.
-- **Always on:** turning dashboard login or the API key requirement off is reverted at the next start, because the domain is public.
+- **Always on:** dashboard login and the API key requirement stay on, because the domain is public. Switching either off is ignored or undone at the next start.
 
 **Your accounts only.** The template blocks providers that need no account of yours (anonymous endpoints such as web chat front-ends) and turns off anonymous fallback for gateways that offer it, so routes use only the accounts and keys you connect. Set `OMNIROUTE_BLOCK_KEYLESS_PROVIDERS=false` to manage that list yourself under Settings.
 
-**Memory and plans.** The wrapper sizes the Node heap from the service's memory limit (`OMNIROUTE_MEMORY_MB` overrides it). Measured on Railway: about MEASURED_IDLE of RAM idle and MEASURED_LOAD while serving requests. PLAN_SENTENCE
+**Memory and plans.** The wrapper sizes the Node heap from the service's memory limit (`OMNIROUTE_MEMORY_MB` overrides it). Measured on Railway: about 0.35-0.41 GB idle and up to 0.51 GB with the dashboard open and 400 API requests. Under a 0.5 GB limit (Free plan) it ran at 0.35-0.39 GB idle and peaked at 0.44 GB with 1,000 API requests, without a restart. So every plan works, including Free for personal use. For a team, coding agents or large fan-out combos use Trial (1 GB) or Hobby and more memory. Keep `PORT` at 20128: the public domain points there.
 
 **Scaling.** Keep one replica: the SQLite database lives on the volume, and a volume belongs to one service. For more throughput give the service more CPU and memory. Streaming responses count as egress.
 
