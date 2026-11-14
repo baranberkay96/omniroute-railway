@@ -32,7 +32,12 @@ RUN chmod 0644 /app/railway/railway-config.mjs /app/railway/railway-setup.mjs \
  && node /app/railway/railway-setup.mjs selftest \
  && bash -n /usr/local/bin/railway-start.sh
 
+# The base image sets OMNIROUTE_MEMORY_MB=1024 and a matching NODE_OPTIONS
+# heap flag; both are cleared so railway-start.sh can tell a value the user
+# set from the image default and size the heap from the container limit.
 ENV OMNIROUTE_TEMPLATE_VERSION=3.8.53 \
+    OMNIROUTE_MEMORY_MB= \
+    NODE_OPTIONS= \
     PORT=20128 \
     DATA_DIR=/app/data \
     OMNIROUTE_HOSTNAME=:: \
