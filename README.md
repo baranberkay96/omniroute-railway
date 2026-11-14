@@ -1,5 +1,7 @@
 # Deploy and Host OmniRoute with Railway
 
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/omniroute-v38-self-hosted-ai-gateway?referralCode=20H68q)
+
 OmniRoute is an open-source AI gateway: one OpenAI-compatible endpoint in front of the AI providers you already use, with routing, automatic fallback, usage tracking and a web dashboard. This template runs OmniRoute 3.8.53 on Railway with a generated dashboard password, a generated API key and a persistent volume.
 
 ## About Hosting OmniRoute
