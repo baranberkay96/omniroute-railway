@@ -1,0 +1,112 @@
+{
+  "name": "OmniRoute v3.8 Self-Hosted AI Gateway",
+  "description": "One OpenAI-compatible endpoint for your own AI keys, with fallback.",
+  "category": "AI/ML",
+  "tags": [
+    "omniroute",
+    "ai-gateway",
+    "llm-gateway",
+    "llm-router",
+    "openai-compatible",
+    "api-gateway",
+    "fallback",
+    "claude-code",
+    "codex",
+    "self-hosted"
+  ],
+  "image": "https://cdn.jsdelivr.net/gh/cheaper-inference/OmniRoute@v3.8.53/public/apple-touch-icon.png",
+  "upstream": {
+    "omniroute": "cheaper-inference/OmniRoute v3.8.53 (released 2026-11-06), official image diegosouzapw/omniroute:3.8.53@sha256:b52a17661a1aff42ffb78f349f423e986dfc55b57274f28559f8387622ef8ee4",
+    "checked": "2026-11-14"
+  },
+  "services": {
+    "OmniRoute": {
+      "icon": "https://cdn.jsdelivr.net/gh/cheaper-inference/OmniRoute@v3.8.53/public/apple-touch-icon.png",
+      "source": {
+        "repo": "baranberkay96/omniroute-railway",
+        "rootDirectory": "/services/omniroute"
+      },
+      "startCommand": null,
+      "preDeployCommand": null,
+      "healthcheckPath": "/healthz",
+      "healthcheckTimeout": 300,
+      "restartPolicyType": "ALWAYS",
+      "numReplicas": 1,
+      "cronSchedule": null,
+      "publicDomain": true,
+      "targetPort": 20128,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/app/data"
+      },
+      "variables": {
+        "OMNIROUTE_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Dashboard password, generated at deploy (8-200 characters). Change it here and redeploy to reset the dashboard password.",
+          "required": true
+        },
+        "OMNIROUTE_API_KEY": {
+          "defaultValue": "sk-${{secret(48, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Gateway API key for /v1, generated at deploy. Send it as Authorization: Bearer. You can add more keys in the dashboard.",
+          "required": true
+        },
+        "PORT": {
+          "defaultValue": "20128",
+          "description": "Port for the dashboard and the /v1 API (healthcheck and public domain target).",
+          "required": true
+        },
+        "OMNIROUTE_ENDPOINT": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}/v1",
+          "description": "OpenAI-compatible base URL for your apps and coding tools. Reference as ${{OmniRoute.OMNIROUTE_ENDPOINT}}.",
+          "required": false
+        },
+        "OMNIROUTE_ENDPOINT_PRIVATE": {
+          "defaultValue": "http://${{RAILWAY_PRIVATE_DOMAIN}}:${{PORT}}/v1",
+          "description": "Base URL over Railway's private network for services in this project (no egress).",
+          "required": false
+        },
+        "NEXT_PUBLIC_BASE_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public URL for OAuth callbacks and dashboard links. Update it if you add a custom domain.",
+          "required": false
+        },
+        "OMNIROUTE_PUBLIC_BASE_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public origin OmniRoute checks browser requests against. Keep it equal to NEXT_PUBLIC_BASE_URL.",
+          "required": false
+        },
+        "LIVE_WS_ALLOWED_ORIGINS": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Origins allowed to open the dashboard's live WebSocket. Add your custom domain, comma-separated.",
+          "required": false
+        },
+        "AUTH_COOKIE_SECURE": {
+          "defaultValue": "true",
+          "description": "Send the dashboard session cookie over HTTPS only. Railway domains are HTTPS.",
+          "required": false
+        },
+        "MACHINE_ID_SALT": {
+          "defaultValue": "${{secret(32)}}",
+          "description": "Per-deployment salt for OmniRoute's machine id (upstream default is a public string).",
+          "required": false
+        },
+        "OMNIROUTE_BLOCK_KEYLESS_PROVIDERS": {
+          "defaultValue": "true",
+          "description": "true: block providers that need no account of yours (anonymous free endpoints). Routes only use accounts and keys you connect.",
+          "required": false
+        },
+        "OMNIROUTE_MEMORY_MB": {
+          "defaultValue": "",
+          "description": "Node heap limit in MB. Empty: half of the service's memory limit, at most 1024. Raise for large fan-out combos.",
+          "required": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Seconds a stopping deployment gets to finish streamed responses.",
+          "required": false
+        }
+      }
+    }
+  },
+  "buckets": []
+}
