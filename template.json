@@ -1,5 +1,5 @@
 {
-  "name": "OmniRoute v3.8 Self-Hosted AI Gateway",
+  "name": "OmniRoute Self-Hosted AI Gateway",
   "description": "One OpenAI-compatible endpoint for your own AI keys, with fallback.",
   "category": "AI/ML",
   "tags": [
@@ -108,5 +108,6 @@
       }
     }
   },
-  "buckets": []
+  "buckets": [],
+  "idSeed": "OmniRoute v3.8 Self-Hosted AI Gateway"
 }

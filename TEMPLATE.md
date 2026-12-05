@@ -1,10 +1,10 @@
-# OmniRoute v3.8 Self-Hosted AI Gateway: Railway template spec
+# OmniRoute Self-Hosted AI Gateway: Railway template spec
 
 ## Listing
 
 | Field | Value |
 |---|---|
-| Name | **OmniRoute v3.8 Self-Hosted AI Gateway** (37 chars; carries the pinned minor version, never "Latest"/"Updated") |
+| Name | **OmniRoute Self-Hosted AI Gateway** (37 chars; carries the pinned minor version, never "Latest"/"Updated") |
 | Description | One OpenAI-compatible endpoint for your own AI keys, with fallback. (67 chars) |
 | Category | AI/ML |
 | Tags | omniroute, ai-gateway, llm-gateway, llm-router, openai-compatible, api-gateway, fallback, claude-code, codex, self-hosted |
